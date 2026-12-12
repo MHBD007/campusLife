@@ -7,8 +7,11 @@ import '../../core/utils/formatters.dart';
 import '../../core/widgets/app_page.dart';
 import '../../core/widgets/common.dart';
 import '../../data/providers.dart';
+import '../../core/widgets/forms.dart';
+import 'widgets/event_details.dart';
+import 'widgets/event_form.dart';
 
-/// Template for the events section of the product overview.
+/// The events section of the product overview.
 /// The design file has no screen for it, so it reuses the shared cards.
 class EventsScreen extends ConsumerWidget {
   const EventsScreen({super.key});
@@ -26,12 +29,12 @@ class EventsScreen extends ConsumerWidget {
           AccentCard(
             accent: context.colors.secondary,
             title: e.title,
-            subtitle: e.location,
+            subtitle: '${e.category.label(t)} • ${e.location}',
             tag: context.shortDate(e.date),
+            onTap: () => showEventDetails(context, e),
           ),
-        // TODO: form for adding an event (category, time, reminder).
         FilledButton.icon(
-          onPressed: () => showSnack(context, t.comingSoon),
+          onPressed: () => showFormSheet(context, const EventForm()),
           icon: const Icon(Icons.add),
           label: Text(t.newEvent),
         ),

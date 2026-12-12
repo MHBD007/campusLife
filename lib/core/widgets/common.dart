@@ -88,10 +88,7 @@ class AccentCard extends StatelessWidget {
                   if (subtitle != null)
                     Text(
                       subtitle!,
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: c.onSurfaceVariant,
-                      ),
+                      style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
                     ),
                   if (caption != null)
                     Text(

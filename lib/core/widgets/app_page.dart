@@ -52,7 +52,10 @@ class AppPage extends StatelessWidget {
               ),
           ],
         ),
-        actions: [...actions, const SizedBox(width: AppSpacing.sm)],
+        actions: [
+          ...actions,
+          const SizedBox(width: AppSpacing.sm),
+        ],
       ),
       body: ListView.separated(
         padding: const EdgeInsets.all(AppSpacing.lg),

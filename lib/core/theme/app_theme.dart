@@ -23,9 +23,7 @@ abstract final class AppTheme {
   static const _latinFont = 'Inter';
 
   static ThemeData build(Brightness brightness, {required bool isFa}) {
-    final c = brightness == Brightness.light
-        ? AppColors.light
-        : AppColors.dark;
+    final c = brightness == Brightness.light ? AppColors.light : AppColors.dark;
 
     return ThemeData(
       brightness: brightness,

@@ -30,6 +30,21 @@ class HomeScreen extends ConsumerWidget {
         .toList();
     final credits = courses.values.fold(0, (sum, x) => sum + x.credits);
 
+    final semester = ref.watch(activeSemesterProvider);
+    final startOfToday = DateUtils.dateOnly(now);
+    final events =
+        ref
+            .watch(eventsProvider)
+            .where((e) => !e.date.isBefore(startOfToday))
+            .toList()
+          ..sort((a, b) => a.date.compareTo(b.date));
+    final exams =
+        ref
+            .watch(examsProvider)
+            .where((e) => !e.date.isBefore(startOfToday))
+            .toList()
+          ..sort((a, b) => a.date.compareTo(b.date));
+
     return AppPage(
       title: '${t.hello}، ${student.name}',
       subtitle: context.fullDate(now),
@@ -46,10 +61,37 @@ class HomeScreen extends ConsumerWidget {
         ),
       ],
       children: [
+        AppCard(
+          onTap: () => context.push(Routes.semesters),
+          child: Row(
+            spacing: 8,
+            children: [
+              Icon(Icons.school_outlined, size: 20, color: c.primary),
+              Expanded(
+                child: Text(
+                  '${t.activeSemester}: '
+                  '${t.semesterName(semester.year, context.digits(semester.year), semester.term)}',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              Text(
+                '${context.digits(courses.length)} ${t.course}',
+                style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
+              ),
+            ],
+          ),
+        ),
         Row(
           spacing: 8,
           children: [
-            _Kpi(t.activeAssignments, context.digits(assignments.length), c.tertiary),
+            _Kpi(
+              t.activeAssignments,
+              context.digits(assignments.length),
+              c.tertiary,
+            ),
             _Kpi(t.currentUnits, context.digits(credits), c.secondary),
             _Kpi(t.gpa, context.digits(student.gpa), c.primary),
           ],
@@ -111,8 +153,10 @@ class HomeScreen extends ConsumerWidget {
               ],
             ),
           ),
-        for (final e in ref.watch(examsProvider))
+        if (exams.isNotEmpty) SectionHeader(title: t.upcomingExams),
+        for (final e in exams)
           AppCard(
+            onTap: () => context.go(Routes.course(e.courseId)),
             color: c.tertiary.withValues(alpha: 0.08),
             borderColor: c.tertiary,
             child: Row(
@@ -128,6 +172,20 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ],
             ),
+          ),
+        SectionHeader(
+          title: t.upcomingEvents,
+          action: t.allEvents,
+          onAction: () => context.push(Routes.events),
+        ),
+        if (events.isEmpty) EmptyState(message: t.empty),
+        for (final e in events.take(3))
+          AccentCard(
+            accent: c.secondary,
+            title: e.title,
+            subtitle: e.location,
+            tag: context.shortDate(e.date),
+            onTap: () => context.push(Routes.events),
           ),
       ],
     );

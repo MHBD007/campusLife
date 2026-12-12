@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/formatters.dart';
-import '../../../core/widgets/common.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
+import '../utils/formatters.dart';
+import 'common.dart';
 
 /// Month view starting on Saturday: Jalali in Persian, Gregorian in English.
 /// Swipe horizontally to change the month.
@@ -38,9 +38,11 @@ class MonthGrid extends StatelessWidget {
     final first = _monthStart(context, 0);
     final next = _monthStart(context, 1);
     // UTC avoids daylight saving changing the day count.
-    final length = DateTime.utc(next.year, next.month, next.day)
-        .difference(DateTime.utc(first.year, first.month, first.day))
-        .inDays;
+    final length = DateTime.utc(
+      next.year,
+      next.month,
+      next.day,
+    ).difference(DateTime.utc(first.year, first.month, first.day)).inDays;
     final leading = persianWeekdayIndex(first);
     final weekdays = context.isFa
         ? const ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج']
@@ -75,7 +77,11 @@ class MonthGrid extends StatelessWidget {
               ),
             for (var i = 0; i < leading; i++) const SizedBox.shrink(),
             for (var i = 0; i < length; i++)
-              _day(context, DateTime(first.year, first.month, first.day + i), i),
+              _day(
+                context,
+                DateTime(first.year, first.month, first.day + i),
+                i,
+              ),
           ],
         ),
       ),
@@ -85,13 +91,17 @@ class MonthGrid extends StatelessWidget {
   Widget _day(BuildContext context, DateTime date, int index) {
     final c = context.colors;
     final isSelected = isSameDay(date, selected);
+    final isToday = isSameDay(date, DateTime.now());
     final isMarked = markedDays.any((d) => isSameDay(d, date));
 
     return Padding(
       padding: const EdgeInsets.all(2),
       child: Material(
         color: isSelected ? c.primary : Colors.transparent,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          side: isToday ? BorderSide(color: c.primary) : BorderSide.none,
+        ),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.sm),
           onTap: () => onSelected(date),

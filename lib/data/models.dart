@@ -22,6 +22,7 @@ class Course {
 
 class ClassSession {
   const ClassSession({
+    required this.id,
     required this.courseId,
     required this.day,
     required this.start,
@@ -29,6 +30,7 @@ class ClassSession {
     required this.classroom,
   });
 
+  final int id;
   final int courseId;
 
   /// 0 = Saturday ... 6 = Friday.
@@ -47,13 +49,23 @@ class ChecklistItem {
 
 enum AssignmentStatus { notStarted, inProgress, completed, overdue, extended }
 
+/// One entry of the extension history of an assignment.
+class DeadlineExtension {
+  const DeadlineExtension({required this.deadline, this.reason = ''});
+
+  final DateTime deadline;
+  final String reason;
+}
+
 class Assignment {
   const Assignment({
     required this.id,
     required this.courseId,
     required this.title,
     required this.originalDeadline,
+    this.description = '',
     this.extendedDeadline,
+    this.extensions = const [],
     this.isCompleted = false,
     this.checklist = const [],
   });
@@ -61,8 +73,10 @@ class Assignment {
   final int id;
   final int courseId;
   final String title;
+  final String description;
   final DateTime originalDeadline;
   final DateTime? extendedDeadline;
+  final List<DeadlineExtension> extensions;
   final bool isCompleted;
   final List<ChecklistItem> checklist;
 
@@ -86,14 +100,75 @@ class Assignment {
         : AssignmentStatus.notStarted;
   }
 
-  Assignment copyWith({List<ChecklistItem>? checklist}) => Assignment(
+  Assignment copyWith({
+    List<ChecklistItem>? checklist,
+    bool? isCompleted,
+    DateTime? extendedDeadline,
+    List<DeadlineExtension>? extensions,
+  }) => Assignment(
     id: id,
     courseId: courseId,
     title: title,
+    description: description,
     originalDeadline: originalDeadline,
-    extendedDeadline: extendedDeadline,
-    isCompleted: isCompleted,
+    extendedDeadline: extendedDeadline ?? this.extendedDeadline,
+    extensions: extensions ?? this.extensions,
+    isCompleted: isCompleted ?? this.isCompleted,
     checklist: checklist ?? this.checklist,
+  );
+}
+
+class ProjectPhase {
+  const ProjectPhase({
+    required this.id,
+    required this.title,
+    required this.deadline,
+    this.isCompleted = false,
+    this.tasks = const [],
+  });
+
+  final int id;
+  final String title;
+  final DateTime deadline;
+  final bool isCompleted;
+  final List<ChecklistItem> tasks;
+
+  ProjectPhase copyWith({bool? isCompleted, List<ChecklistItem>? tasks}) =>
+      ProjectPhase(
+        id: id,
+        title: title,
+        deadline: deadline,
+        isCompleted: isCompleted ?? this.isCompleted,
+        tasks: tasks ?? this.tasks,
+      );
+}
+
+class Project {
+  const Project({
+    required this.id,
+    required this.courseId,
+    required this.title,
+    this.description = '',
+    this.phases = const [],
+  });
+
+  final int id;
+  final int courseId;
+  final String title;
+  final String description;
+  final List<ProjectPhase> phases;
+
+  /// Share of finished phases, 0..1.
+  double get progress => phases.isEmpty
+      ? 0
+      : phases.where((p) => p.isCompleted).length / phases.length;
+
+  Project withPhases(List<ProjectPhase> phases) => Project(
+    id: id,
+    courseId: courseId,
+    title: title,
+    description: description,
+    phases: phases,
   );
 }
 
@@ -101,28 +176,90 @@ enum ExamType { midterm, finalExam, quiz }
 
 class Exam {
   const Exam({
+    required this.id,
     required this.courseId,
     required this.type,
     required this.date,
     required this.classroom,
+    this.title = '',
+    this.topics = '',
+    this.prepPercent = 0,
   });
 
+  final int id;
   final int courseId;
   final ExamType type;
   final DateTime date;
   final String classroom;
+  final String title;
+  final String topics;
+
+  /// Study progress, 0..100.
+  final int prepPercent;
+
+  Exam withPrep(int percent) => Exam(
+    id: id,
+    courseId: courseId,
+    type: type,
+    date: date,
+    classroom: classroom,
+    title: title,
+    topics: topics,
+    prepPercent: percent,
+  );
+}
+
+enum EventCategory {
+  academic,
+  workshop,
+  seminar,
+  cultural,
+  sports,
+  personal,
+  other,
 }
 
 class CampusEvent {
   const CampusEvent({
+    required this.id,
     required this.title,
     required this.date,
     required this.location,
+    this.category = EventCategory.other,
+    this.description = '',
+    this.hasReminder = false,
   });
 
+  final int id;
   final String title;
   final DateTime date;
   final String location;
+  final EventCategory category;
+  final String description;
+
+  /// Stored only; device notifications are not scheduled yet.
+  final bool hasReminder;
+}
+
+class Semester {
+  const Semester({
+    required this.year,
+    required this.term,
+    this.gpa,
+    this.credits = 0,
+    this.courseTitles = const [],
+  });
+
+  /// Filled in when the semester is archived.
+  final double? gpa;
+  final int credits;
+  final List<String> courseTitles;
+
+  /// Jalali academic year, e.g. 1405.
+  final int year;
+
+  /// 1 = first (fall), 2 = second (spring).
+  final int term;
 }
 
 class Student {
@@ -131,7 +268,10 @@ class Student {
     required this.major,
     required this.number,
     required this.gpa,
+    this.faculty = '',
   });
+
+  final String faculty;
 
   final String name;
   final String major;

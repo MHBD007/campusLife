@@ -1,19 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/formatters.dart';
 import '../../core/widgets/app_page.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/forms.dart';
+import '../../data/providers.dart';
+import 'semester_form.dart';
 
-/// Template with the sample semesters of the design.
-class SemestersScreen extends StatelessWidget {
+/// Active semester, archive and the start of a new one.
+class SemestersScreen extends ConsumerWidget {
   const SemestersScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.tr;
     final c = context.colors;
-    void later() => showSnack(context, t.comingSoon);
+    final semesters = ref.watch(semestersProvider);
+    String name(int year, int term) =>
+        t.semesterName(year, context.digits(year), term);
+    void openForm() => showFormSheet(context, const SemesterForm());
 
     return AppPage(
       title: t.semesters,
@@ -26,22 +34,31 @@ class SemestersScreen extends StatelessWidget {
             spacing: 6,
             children: [
               PillBadge(label: t.currentSemester, color: c.primary),
-              const Text(
-                'نیم‌سال اول ۱۴۰۵',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+              Text(
+                name(semesters.active.year, semesters.active.term),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-              OutlinedButton(onPressed: later, child: Text(t.endSemester)),
+              OutlinedButton(onPressed: openForm, child: Text(t.endSemester)),
             ],
           ),
         ),
         SectionHeader(title: t.pastSemesters),
-        for (final (title, info) in const [
-          ('نیم‌سال دوم ۱۴۰۴', 'معدل ۱۸.۲۰ • ۲۰ واحد'),
-          ('نیم‌سال اول ۱۴۰۴', 'معدل ۱۷.۹۰ • ۱۷ واحد'),
-        ])
-          AccentCard(accent: c.disabled, title: title, subtitle: info),
+        for (final s in semesters.past)
+          AccentCard(
+            accent: c.disabled,
+            title: name(s.year, s.term),
+            subtitle: [
+              if (s.gpa != null)
+                '${t.gpa} ${context.digits(s.gpa!.toStringAsFixed(2))}',
+              '${context.digits(s.credits)} ${t.unit}',
+            ].join(' • '),
+            caption: s.courseTitles.isEmpty ? null : s.courseTitles.join('، '),
+          ),
         FilledButton.icon(
-          onPressed: later,
+          onPressed: openForm,
           icon: const Icon(Icons.add),
           label: Text(t.newSemester),
         ),

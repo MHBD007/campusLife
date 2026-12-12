@@ -10,6 +10,8 @@ import '../../core/utils/formatters.dart';
 import '../../core/widgets/app_page.dart';
 import '../../core/widgets/common.dart';
 import '../../data/providers.dart';
+import '../../core/widgets/forms.dart';
+import 'profile_form.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -39,7 +41,7 @@ class ProfileScreen extends ConsumerWidget {
       ),
     );
 
-    // TODO: PIN and fingerprint switches, editable profile and photo.
+    // TODO: PIN and fingerprint switches, profile photo.
     return AppPage(
       title: t.studentProfile,
       subtitle: t.accountSettings,
@@ -65,12 +67,22 @@ class ProfileScreen extends ConsumerWidget {
                       ),
                     ),
                     Text(student.major, style: const TextStyle(fontSize: 11)),
+                    if (student.faculty.isNotEmpty)
+                      Text(
+                        student.faculty,
+                        style: const TextStyle(fontSize: 11),
+                      ),
                     Text(
                       '${t.studentNumber}: ${context.digits(student.number)}',
                       style: TextStyle(fontSize: 11, color: c.primary),
                     ),
                   ],
                 ),
+              ),
+              IconButton(
+                tooltip: t.editProfile,
+                icon: Icon(Icons.edit_outlined, color: c.primary),
+                onPressed: () => showFormSheet(context, const ProfileForm()),
               ),
             ],
           ),

@@ -8,6 +8,8 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/common.dart';
 import '../../../data/models.dart';
 import '../../../data/providers.dart';
+import '../../../core/widgets/forms.dart';
+import 'assignment_forms.dart';
 
 /// Full assignment card: status, deadlines, checklist and extension button.
 class AssignmentCard extends ConsumerWidget {
@@ -34,10 +36,28 @@ class AssignmentCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.sm,
         children: [
-          Text(
-            a.title,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  a.title,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: t.delete,
+                visualDensity: VisualDensity.compact,
+                icon: Icon(Icons.delete_outline, size: 20, color: c.disabled),
+                onPressed: () =>
+                    ref.read(assignmentsProvider.notifier).remove(a.id),
+              ),
+            ],
           ),
+          if (a.description.isNotEmpty)
+            Text(a.description, style: const TextStyle(fontSize: 12)),
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: 4,
@@ -89,18 +109,48 @@ class AssignmentCard extends ConsumerWidget {
                 ),
               ),
             ),
-          // TODO: open the "extend deadline" bottom sheet of the design.
-          OutlinedButton(
-            onPressed: () => showSnack(context, t.comingSoon),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: c.warning,
-              backgroundColor: c.warningContainer,
-              side: BorderSide(color: c.warning.withValues(alpha: 0.4)),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-              ),
+          if (a.extensions.isNotEmpty) ...[
+            Text(
+              t.history,
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
             ),
-            child: Text(t.extendDeadline),
+            for (final e in a.extensions)
+              Text(
+                '${context.shortDate(e.deadline)}'
+                '${e.reason.isEmpty ? '' : ' • ${e.reason}'}',
+                style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
+              ),
+          ],
+          Row(
+            spacing: AppSpacing.sm,
+            children: [
+              Expanded(
+                child: FilledButton(
+                  onPressed: () => ref
+                      .read(assignmentsProvider.notifier)
+                      .toggleCompleted(a.id),
+                  child: Text(a.isCompleted ? t.reopen : t.markDone),
+                ),
+              ),
+              if (!a.isCompleted)
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => showFormSheet(
+                      context,
+                      ExtendDeadlineForm(assignment: a),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: c.warning,
+                      backgroundColor: c.warningContainer,
+                      side: BorderSide(color: c.warning.withValues(alpha: 0.4)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                      ),
+                    ),
+                    child: Text(t.extendDeadline),
+                  ),
+                ),
+            ],
           ),
         ],
       ),

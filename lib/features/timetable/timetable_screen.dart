@@ -9,6 +9,8 @@ import '../../core/utils/formatters.dart';
 import '../../core/widgets/app_page.dart';
 import '../../core/widgets/common.dart';
 import '../../data/providers.dart';
+import '../../core/widgets/forms.dart';
+import 'session_form.dart';
 
 class TimetableScreen extends ConsumerStatefulWidget {
   const TimetableScreen({super.key});
@@ -60,12 +62,31 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
         ),
         if (sessions.isEmpty) EmptyState(message: t.empty),
         for (final s in sessions)
-          AccentCard(
-            accent: courses[s.courseId]!.color,
-            title: courses[s.courseId]!.title,
-            subtitle: '${s.classroom} • ${courses[s.courseId]!.instructor}',
-            tag: context.digits('${s.start} - ${s.end}'),
-            onTap: () => context.go(Routes.course(s.courseId)),
+          Row(
+            children: [
+              Expanded(
+                child: AccentCard(
+                  accent: courses[s.courseId]!.color,
+                  title: courses[s.courseId]!.title,
+                  subtitle:
+                      '${s.classroom} • ${courses[s.courseId]!.instructor}',
+                  tag: context.digits('${s.start} - ${s.end}'),
+                  onTap: () => context.go(Routes.course(s.courseId)),
+                ),
+              ),
+              IconButton(
+                tooltip: t.editClass,
+                icon: Icon(Icons.edit_outlined, size: 20, color: c.primary),
+                onPressed: () =>
+                    showFormSheet(context, SessionForm(day: _day, session: s)),
+              ),
+            ],
+          ),
+        if (courses.isNotEmpty)
+          FilledButton.icon(
+            onPressed: () => showFormSheet(context, SessionForm(day: _day)),
+            icon: const Icon(Icons.add),
+            label: Text(t.newClass),
           ),
       ],
     );

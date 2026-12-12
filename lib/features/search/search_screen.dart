@@ -24,14 +24,20 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final t = context.tr;
     final q = _query.trim().toLowerCase();
     final courses = ref.watch(coursesProvider);
-    bool matches(String title) => q.isNotEmpty && title.toLowerCase().contains(q);
+    bool matches(String title) =>
+        q.isNotEmpty && title.toLowerCase().contains(q);
 
     final results = [
       for (final x in courses)
         if (matches(x.title)) (x.title, t.courses, x.color, x.id),
       for (final a in ref.watch(assignmentsProvider))
         if (matches(a.title))
-          (a.title, t.assignments, courses.firstWhere((x) => x.id == a.courseId).color, a.courseId),
+          (
+            a.title,
+            t.assignments,
+            courses.firstWhere((x) => x.id == a.courseId).color,
+            a.courseId,
+          ),
     ];
 
     return AppPage(
@@ -42,9 +48,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           onChanged: (value) => setState(() => _query = value),
           decoration: InputDecoration(
             prefixIcon: const Icon(Icons.search),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(24),
-            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(24)),
           ),
         ),
         if (q.isNotEmpty && results.isEmpty) EmptyState(message: t.empty),
