@@ -43,6 +43,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
               faculty: _faculty.text.trim(),
               number: _number.text.trim(),
               gpa: _student.gpa,
+              photoPath: ref.read(studentProvider).photoPath,
             ),
           ),
       children: [

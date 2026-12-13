@@ -116,6 +116,7 @@ Json eventToJson(CampusEvent e) => {
   'category': e.category.name,
   'description': e.description,
   'hasReminder': e.hasReminder,
+  'posterPath': e.posterPath,
 };
 
 CampusEvent eventFromJson(Json j) => CampusEvent(
@@ -126,6 +127,7 @@ CampusEvent eventFromJson(Json j) => CampusEvent(
   category: EventCategory.values.byName(j['category']),
   description: j['description'],
   hasReminder: j['hasReminder'],
+  posterPath: j['posterPath'] ?? '',
 );
 
 Json projectToJson(Project p) => {
@@ -168,6 +170,7 @@ Json studentToJson(Student s) => {
   'faculty': s.faculty,
   'number': s.number,
   'gpa': s.gpa,
+  'photoPath': s.photoPath,
 };
 
 Student studentFromJson(Json j) => Student(
@@ -176,6 +179,7 @@ Student studentFromJson(Json j) => Student(
   faculty: j['faculty'],
   number: j['number'],
   gpa: (j['gpa'] as num).toDouble(),
+  photoPath: j['photoPath'] ?? '',
 );
 
 Json semesterToJson(Semester s) => {

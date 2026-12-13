@@ -8,6 +8,51 @@ class AppStrings {
 
   String _t(String fa, String en) => isFa ? fa : en;
 
+  String get listSeparator => _t('، ', ', ');
+  String get allCourses => _t('همه درس‌ها', 'All courses');
+
+  // Quick add and new-user guide
+  String get quickAdd => _t('ثبت سریع', 'Quick add');
+  String get chooseCourse => _t('انتخاب درس', 'Choose a course');
+  String get welcomeTitle => _t('به CampusLife خوش آمدید', 'Welcome');
+  String get welcomeBody => _t(
+    'برای شروع، اولین درس خود را اضافه کنید. بعد از آن می‌توانید کلاس، تکلیف و آزمون ثبت کنید.',
+    'Add your first course, then plan classes, assignments and exams.',
+  );
+
+  String get monthView => _t('ماهانه', 'Month');
+  String get weekView => _t('هفتگی', 'Week');
+  String get weekStartDay => _t('روز شروع هفته', 'First day of week');
+  String get saturday => _t('شنبه', 'Saturday');
+  String get sunday => _t('یکشنبه', 'Sunday');
+  String get monday => _t('دوشنبه', 'Monday');
+
+  String get importQuestion => _t(
+    'داده‌های فعلی با محتوای فایل جایگزین شوند؟',
+    'Replace the current data with the file?',
+  );
+  String get importDone => _t('داده‌ها بازیابی شدند', 'Data restored');
+  String get importFailed =>
+      _t('فایل معتبر نیست', 'This is not a valid backup file');
+  String get changePhoto => _t('تغییر عکس', 'Change photo');
+  String get choosePoster => _t('انتخاب پوستر', 'Choose poster');
+
+  String get remindersOn => _t('یادآورها فعال باشند', 'Enable reminders');
+  String get reminderLead => _t('زمان یادآوری', 'Remind me before');
+  String get hourBefore => _t('۱ ساعت', '1 hour');
+  String get dayBefore => _t('۱ روز', '1 day');
+  String get threeDaysBefore => _t('۳ روز', '3 days');
+  String get reminderChannel => _t('یادآور درس‌ها', 'Study reminders');
+  String get reminderAssignment => _t('تکلیف', 'Assignment');
+  String get reminderPhase => _t('مرحله پروژه', 'Project phase');
+  String get reminderEvent => _t('رویداد', 'Event');
+  String dueIn(int hours) => switch (hours) {
+    1 => _t('۱ ساعت دیگر', 'in 1 hour'),
+    24 => _t('۱ روز دیگر', 'in 1 day'),
+    72 => _t('۳ روز دیگر', 'in 3 days'),
+    _ => _t('$hours ساعت دیگر', 'in $hours hours'),
+  };
+
   // Navigation
   String get home => _t('خانه', 'Home');
   String get timetable => _t('برنامه', 'Timetable');

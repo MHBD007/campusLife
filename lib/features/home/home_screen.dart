@@ -9,6 +9,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/widgets/app_page.dart';
 import '../../core/widgets/common.dart';
 import '../../data/providers.dart';
+import 'quick_add.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -46,7 +47,7 @@ class HomeScreen extends ConsumerWidget {
           ..sort((a, b) => a.date.compareTo(b.date));
 
     return AppPage(
-      title: '${t.hello}، ${student.name}',
+      title: '${t.hello}${t.listSeparator}${student.name}',
       subtitle: context.fullDate(now),
       actions: [
         IconButton(
@@ -96,6 +97,7 @@ class HomeScreen extends ConsumerWidget {
             _Kpi(t.gpa, context.digits(student.gpa), c.primary),
           ],
         ),
+        const QuickAdd(),
         SectionHeader(
           title: t.todayClasses,
           action: t.seeSchedule,

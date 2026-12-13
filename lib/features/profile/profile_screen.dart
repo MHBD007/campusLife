@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +14,7 @@ import '../../core/widgets/common.dart';
 import '../../data/providers.dart';
 import '../../core/widgets/forms.dart';
 import 'profile_form.dart';
+import '../../core/utils/image_store.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -41,7 +44,7 @@ class ProfileScreen extends ConsumerWidget {
       ),
     );
 
-    // TODO: PIN and fingerprint switches, profile photo.
+    // TODO: PIN and fingerprint switches.
     return AppPage(
       title: t.studentProfile,
       subtitle: t.accountSettings,
@@ -50,10 +53,28 @@ class ProfileScreen extends ConsumerWidget {
           child: Row(
             spacing: 12,
             children: [
-              CircleAvatar(
-                radius: 27,
-                backgroundColor: c.primaryContainer,
-                child: Icon(Icons.person_outline, color: c.primary),
+              Tooltip(
+                message: t.changePhoto,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () async {
+                    final path = await pickAndStoreImage();
+                    if (path != null && context.mounted) {
+                      ref.read(studentProvider.notifier).setPhoto(path);
+                    }
+                  },
+                  child: CircleAvatar(
+                    radius: 27,
+                    backgroundColor: c.primaryContainer,
+                    foregroundImage: student.photoPath.isEmpty
+                        ? null
+                        : FileImage(File(student.photoPath)),
+                    onForegroundImageError: student.photoPath.isEmpty
+                        ? null
+                        : (_, _) {},
+                    child: Icon(Icons.person_outline, color: c.primary),
+                  ),
+                ),
               ),
               Expanded(
                 child: Column(
@@ -107,6 +128,17 @@ class ProfileScreen extends ConsumerWidget {
           ],
           selected: {settings.locale.languageCode},
           onSelectionChanged: (s) => controller.setLocale(s.first),
+        ),
+        SectionHeader(title: t.weekStartDay),
+        SegmentedButton<int>(
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(value: 0, label: Text(t.saturday)),
+            ButtonSegment(value: 1, label: Text(t.sunday)),
+            ButtonSegment(value: 2, label: Text(t.monday)),
+          ],
+          selected: {settings.weekStart},
+          onSelectionChanged: (s) => controller.setWeekStart(s.first),
         ),
         link(Icons.school_outlined, t.semesters, Routes.semesters),
         link(Icons.storage_outlined, t.dataManagement, Routes.data),

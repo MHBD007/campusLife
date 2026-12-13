@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -47,6 +49,13 @@ class _EventDetails extends ConsumerWidget {
               event.title,
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
+            if (event.posterPath.isNotEmpty)
+              Image.file(
+                File(event.posterPath),
+                height: 180,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
             Text(event.category.label(t)),
             Text(
               '${context.fullDate(event.date)} • '

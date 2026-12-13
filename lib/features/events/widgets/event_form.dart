@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_strings.dart';
+import '../../../core/utils/image_store.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/forms.dart';
 import '../../../data/models.dart';
@@ -38,6 +39,7 @@ class _EventFormState extends ConsumerState<EventForm> {
   late EventCategory _category =
       widget.event?.category ?? EventCategory.personal;
   late bool _reminder = widget.event?.hasReminder ?? false;
+  late String _poster = widget.event?.posterPath ?? '';
   late DateTime _date =
       widget.event?.date ??
       DateUtils.dateOnly(DateTime.now())
@@ -66,6 +68,7 @@ class _EventFormState extends ConsumerState<EventForm> {
           description: _description.text.trim(),
           category: _category,
           hasReminder: _reminder,
+          posterPath: _poster,
           date: _date,
         ),
       ),
@@ -88,6 +91,14 @@ class _EventFormState extends ConsumerState<EventForm> {
           controller: _description,
           label: t.description,
           maxLines: 3,
+        ),
+        OutlinedButton.icon(
+          onPressed: () async {
+            final path = await pickAndStoreImage();
+            if (path != null && mounted) setState(() => _poster = path);
+          },
+          icon: Icon(_poster.isEmpty ? Icons.image_outlined : Icons.check),
+          label: Text(t.choosePoster),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,

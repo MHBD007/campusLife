@@ -17,8 +17,7 @@ abstract final class AppSpacing {
 }
 
 abstract final class AppTheme {
-  // The design uses these families. Add the font files to assets/fonts and
-  // declare them in pubspec.yaml; until then the system font is used.
+  // Font families from the design file; declared in pubspec.yaml (assets/fonts).
   static const _persianFont = 'BNazanin';
   static const _latinFont = 'Inter';
 
@@ -28,6 +27,7 @@ abstract final class AppTheme {
     return ThemeData(
       brightness: brightness,
       fontFamily: isFa ? _persianFont : _latinFont,
+      fontFamilyFallback: isFa ? const [_latinFont] : const [_persianFont],
       scaffoldBackgroundColor: c.background,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.light.primary,

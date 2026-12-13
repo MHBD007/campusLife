@@ -308,6 +308,15 @@ class StudentController extends Notifier<Student> with Persisted<Student> {
   Student build() => restore(() => MockData.student);
 
   void save(Student student) => state = student;
+
+  void setPhoto(String path) => state = Student(
+    name: state.name,
+    major: state.major,
+    faculty: state.faculty,
+    number: state.number,
+    gpa: state.gpa,
+    photoPath: path,
+  );
 }
 
 class EventsController extends Notifier<List<CampusEvent>>

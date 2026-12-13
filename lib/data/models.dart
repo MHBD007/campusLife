@@ -228,7 +228,11 @@ class CampusEvent {
     this.category = EventCategory.other,
     this.description = '',
     this.hasReminder = false,
+    this.posterPath = '',
   });
+
+  /// Poster picture on the device, empty when none was chosen.
+  final String posterPath;
 
   final int id;
   final String title;
@@ -237,7 +241,7 @@ class CampusEvent {
   final EventCategory category;
   final String description;
 
-  /// Stored only; device notifications are not scheduled yet.
+  /// Schedules a device notification (see core/notifications).
   final bool hasReminder;
 }
 
@@ -269,7 +273,11 @@ class Student {
     required this.number,
     required this.gpa,
     this.faculty = '',
+    this.photoPath = '',
   });
+
+  /// Profile picture on the device, empty when none was chosen.
+  final String photoPath;
 
   final String faculty;
 

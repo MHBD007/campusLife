@@ -55,7 +55,9 @@ class SemestersScreen extends ConsumerWidget {
                 '${t.gpa} ${context.digits(s.gpa!.toStringAsFixed(2))}',
               '${context.digits(s.credits)} ${t.unit}',
             ].join(' • '),
-            caption: s.courseTitles.isEmpty ? null : s.courseTitles.join('، '),
+            caption: s.courseTitles.isEmpty
+                ? null
+                : s.courseTitles.join(context.tr.listSeparator),
           ),
         FilledButton.icon(
           onPressed: openForm,
